@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agentic Coding Seat Budget — ctaio.dev task</title>
+<meta name="description" content="A small estimator for engineering leaders pricing AI coding tools across a team. Built for the ctaio.dev audience.">
+<style>
+  :root{
+    --bg:#0d1117; --panel:#151b23; --panel-2:#1b232e; --line:#2a3441;
+    --text:#e6edf3; --muted:#93a1b1; --accent:#4f8cff; --accent-2:#7ee787;
+    --warn:#f2cc60; --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:radial-gradient(1200px 600px at 80% -10%, #1a2a4a 0%, transparent 60%), var(--bg);
+    color:var(--text); font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    min-height:100vh; padding:28px 18px 48px;
+  }
+  .wrap{max-width:980px;margin:0 auto}
+  header{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:22px}
+  .eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:700}
+  h1{font-size:clamp(1.5rem,3.2vw,2.1rem);line-height:1.15;margin:6px 0 8px}
+  .sub{color:var(--muted);max-width:620px;margin:0}
+  .badge{font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:6px 12px;white-space:nowrap;background:rgba(255,255,255,.02)}
+  .grid{display:grid;grid-template-columns:1.35fr 1fr;gap:18px;align-items:start}
+  @media (max-width:800px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+  .card h2{font-size:.95rem;margin:0 0 12px;letter-spacing:.02em;color:var(--muted);font-weight:600;text-transform:uppercase}
+  .row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  label{font-size:14px}
+  .team{display:flex;align-items:center;gap:14px;margin-bottom:16px;flex-wrap:wrap}
+  .team input[type=number]{width:96px}
+  input[type=number]{
+    background:var(--panel-2);border:1px solid var(--line);color:var(--text);border-radius:9px;
+    padding:8px 10px;font:inherit;font-variant-numeric:tabular-nums;
+  }
+  input[type=number]:focus-visible, button:focus-visible, input[type=checkbox]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .presets{display:flex;gap:8px;flex-wrap:wrap}
+  .presets button{
+    background:var(--panel-2);color:var(--text);border:1px solid var(--line);border-radius:999px;
+    padding:6px 12px;font-size:13px;cursor:pointer;
+  }
+  .presets button:hover{border-color:var(--accent);color:#fff}
+  .tools{display:grid;gap:8px}
+  .tool{
+    display:grid;grid-template-columns:24px 1fr 96px 110px;gap:10px;align-items:center;
+    background:var(--panel-2);border:1px solid transparent;border-radius:11px;padding:10px 12px;
+  }
+  .tool.on{border-color:var(--line)}
+  .tool .name{font-weight:600;font-size:14px}
+  .tool .note{font-size:12px;color:var(--muted)}
+  .tool .col{display:flex;flex-direction:column;gap:2px}
+  .tool .col span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+  .tool input[type=number]{width:100%;padding:6px 8px;font-size:14px}
+  .tool.off .col{opacity:.45}
+  @media (max-width:640px){
+    .tool{grid-template-columns:24px 1fr 1fr;}
+    .tool .name-col{grid-column:2 / -1}
+  }
+  input[type=checkbox]{accent-color:var(--accent);width:18px;height:18px;cursor:pointer}
+  .totals{display:grid;gap:10px;margin-bottom:14px}
+  .total-main{font-size:clamp(2rem,5vw,2.7rem);font-weight:800;letter-spacing:-.02em;line-height:1;font-variant-numeric:tabular-nums}
+  .total-main small{font-size:.9rem;font-weight:500;color:var(--muted);letter-spacing:0}
+  .stat{display:flex;justify-content:space-between;gap:10px;border-top:1px dashed var(--line);padding-top:10px;font-size:14px}
+  .stat span:first-child{color:var(--muted)}
+  .stat b{font-variant-numeric:tabular-nums}
+  .bar{display:flex;height:12px;border-radius:999px;overflow:hidden;background:var(--panel-2);margin:6px 0 12px}
+  .bar i{display:block;height:100%}
+  .legend{display:grid;gap:6px;font-size:13px}
+  .legend li{display:flex;align-items:center;gap:8px;justify-content:space-between;list-style:none}
+  .legend .l{display:flex;align-items:center;gap:8px;min-width:0}
+  .legend .dot{width:10px;height:10px;border-radius:3px;flex:0 0 auto}
+  .legend .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .legend b{font-variant-numeric:tabular-nums;white-space:nowrap}
+  ul.legend{padding:0;margin:0}
+  .actions{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+  .btn{background:var(--accent);color:#fff;border:0;border-radius:10px;padding:10px 14px;font:inherit;font-weight:600;cursor:pointer}
+  .btn:hover{filter:brightness(1.08)}
+  .btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line);font-weight:500}
+  .hint{font-size:12px;color:var(--muted);margin-top:12px;line-height:1.45}
+  .toast{font-size:12px;color:var(--accent-2);min-height:18px;margin-top:8px}
+  footer{margin-top:22px;font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  footer a{color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="eyebrow">ctaio.dev · entry-level agentic engineer task</div>
+      <h1>Agentic Coding Seat Budget</h1>
+      <p class="sub">A one-page estimator for engineering leaders pricing AI coding tools across a team. Everything runs in your browser; no data leaves the page.</p>
+    </div>
+    <span class="badge">Single HTML file · no dependencies</span>
+  </header>
+
+  <div class="grid">
+    <section class="card" aria-labelledby="setup-title">
+      <h2 id="setup-title">1 · Team &amp; seats</h2>
+      <div class="team">
+        <label for="team-size">Developers</label>
+        <input id="team-size" type="number" min="1" max="2000" step="1" value="12" inputmode="numeric">
+        <div class="presets" role="group" aria-label="Scenario presets">
+          <button type="button" data-preset="3">Pilot · 3</button>
+          <button type="button" data-preset="12">Team · 12</button>
+          <button type="button" data-preset="40">Scale · 40</button>
+          <button type="button" data-preset="150">Org · 150</button>
+        </div>
+      </div>
+
+      <h2 id="tools-title">2 · Tools in the stack</h2>
+      <div class="tools" id="tools" role="group" aria-labelledby="tools-title"></div>
+      <p class="hint">Default prices are editable placeholders for planning only — always confirm current vendor pricing (annual vs. monthly billing, API rates, and enterprise discounts vary).</p>
+    </section>
+
+    <aside class="card" aria-labelledby="result-title">
+      <h2 id="result-title">3 · Monthly estimate</h2>
+      <div class="totals" aria-live="polite">
+        <div class="total-main" id="monthly">$0 <small>/ month</small></div>
+        <div class="stat"><span>Annual run-rate</span><b id="annual">$0</b></div>
+        <div class="stat"><span>Per developer / month</span><b id="per-dev">$0</b></div>
+        <div class="stat"><span>Active tools</span><b id="active-count">0</b></div>
+      </div>
+      <div class="bar" id="bar" aria-hidden="true"></div>
+      <ul class="legend" id="legend"></ul>
+      <div class="actions">
+        <button type="button" class="btn" id="copy">Copy summary</button>
+        <button type="button" class="btn ghost" id="reset">Reset</button>
+      </div>
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    </aside>
+  </div>
+
+  <footer>
+    <span>Built as a 25-minute agentic task for <a href="https://ctaio.dev" rel="noopener">ctaio.dev</a>.</span>
+    <span>Source: a single <code>index.html</code> file.</span>
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var TOOLS = [
+    {id:"claude",  name:"Claude Code · Max 5×", note:"flat seat plan",          price:100,  seats:null, color:"#4f8cff"},
+    {id:"cursor",  name:"Cursor · Pro",         note:"flat seat plan",          price:20,   seats:null, color:"#7ee787"},
+    {id:"copilot", name:"GitHub Copilot Business", note:"flat seat plan",       price:19,   seats:null, color:"#f2cc60"},
+    {id:"aider",   name:"Aider (metered API)",  note:"estimated $/dev/month",   price:35,   seats:null, color:"#ff8b6b"},
+    {id:"custom",  name:"Custom tool / enterprise seat", note:"your own price", price:0,    seats:null, color:"#c297ff"}
+  ];
+  var DEFAULT_ON = {claude:true, cursor:true, copilot:false, aider:false, custom:false};
+  var state = {team:12, tools:{}};
+  TOOLS.forEach(function(t){ state.tools[t.id] = {on:DEFAULT_ON[t.id], price:t.price}; });
+
+  var $ = function(id){ return document.getElementById(id); };
+  var fmt = function(n){ return "$" + Math.round(n).toLocaleString("en-US"); };
+
+  function buildRows(){
+    var host = $("tools");
+    host.innerHTML = "";
+    TOOLS.forEach(function(t){
+      var s = state.tools[t.id];
+      var row = document.createElement("div");
+      row.className = "tool" + (s.on ? " on" : " off");
+      row.dataset.id = t.id;
+
+      var cb = document.createElement("input");
+      cb.type = "checkbox"; cb.checked = s.on;
+      cb.id = "on-" + t.id;
+      cb.setAttribute("aria-label", "Include " + t.name);
+
+      var nameCol = document.createElement("label");
+      nameCol.className = "col name-col";
+      nameCol.htmlFor = "on-" + t.id;
+      nameCol.innerHTML = '<span class="name">' + t.name + '</span><span class="note">' + t.note + '</span>';
+
+      var seatsCol = document.createElement("div");
+      seatsCol.className = "col";
+      seatsCol.innerHTML = '<span>Seats</span>';
+      var seats = document.createElement("input");
+      seats.type = "number"; seats.min = "0"; seats.max = "2000"; seats.step = "1";
+      seats.value = state.team; seats.id = "seats-" + t.id; seats.setAttribute("aria-label", "Seats for " + t.name);
+      seatsCol.appendChild(seats);
+
+      var priceCol = document.createElement("div");
+      priceCol.className = "col";
+      priceCol.innerHTML = '<span>$/seat/mo</span>';
+      var price = document.createElement("input");
+      price.type = "number"; price.min = "0"; price.step = "1";
+      price.value = s.price; price.id = "price-" + t.id; price.setAttribute("aria-label", "Monthly price per seat for " + t.name);
+      priceCol.appendChild(price);
+
+      cb.addEventListener("change", function(){ s.on = cb.checked; row.classList.toggle("on", s.on); row.classList.toggle("off", !s.on); render(); });
+      price.addEventListener("input", function(){ s.price = Math.max(0, Number(price.value) || 0); render(); });
+      seats.addEventListener("input", function(){ seats.dataset.touched = "1"; render(); });
+
+      row.appendChild(cb); row.appendChild(nameCol); row.appendChild(seatsCol); row.appendChild(priceCol);
+      host.appendChild(row);
+    });
+  }
+
+  function syncSeats(){
+    TOOLS.forEach(function(t){
+      var seats = $("seats-" + t.id);
+      if (seats && !seats.dataset.touched) seats.value = state.team;
+    });
+  }
+
+  function readState(){
+    var teamEl = $("team-size");
+    var n = Math.floor(Number(teamEl.value));
+    if (!isFinite(n) || n < 1) n = 1;
+    if (n > 2000) n = 2000;
+    state.team = n;
+    TOOLS.forEach(function(t){
+      var seats = $("seats-" + t.id);
+      var price = $("price-" + t.id);
+      state.tools[t.id].on = $("on-" + t.id).checked;
+      state.tools[t.id].price = Math.max(0, Number(price.value) || 0);
+      state.tools[t.id].seats = Math.max(0, Math.floor(Number(seats.value) || 0));
+    });
+  }
+
+  function render(){
+    readState();
+    var rows = [], total = 0;
+    TOOLS.forEach(function(t){
+      var s = state.tools[t.id];
+      if (!s.on) return;
+      var cost = (s.seats || 0) * s.price;
+      total += cost;
+      rows.push({t:t, cost:cost});
+    });
+    $("monthly").innerHTML = fmt(total) + ' <small>/ month</small>';
+    $("annual").textContent = fmt(total * 12);
+    $("per-dev").textContent = fmt(total / state.team);
+    $("active-count").textContent = rows.length;
+
+    var bar = $("bar"), legend = $("legend");
+    bar.innerHTML = ""; legend.innerHTML = "";
+    if (!total) {
+      bar.innerHTML = '<i style="width:100%;background:#2a3441"></i>';
+      var li = document.createElement("li");
+      li.innerHTML = '<span class="l">No tools selected</span>';
+      legend.appendChild(li);
+      return;
+    }
+    rows.slice().sort(function(a,b){ return b.cost - a.cost; }).forEach(function(r){
+      var pct = (r.cost / total) * 100;
+      var seg = document.createElement("i");
+      seg.style.width = pct + "%"; seg.style.background = r.t.color;
+      bar.appendChild(seg);
+      var li = document.createElement("li");
+      li.innerHTML = '<span class="l"><span class="dot" style="background:' + r.t.color + '"></span><span class="t">' + r.t.name + '</span></span><b>' + fmt(r.cost) + ' · ' + pct.toFixed(0) + '%</b>';
+      legend.appendChild(li);
+    });
+  }
+
+  $("team-size").addEventListener("input", function(){ if (Number(this.value) >= 1) { syncSeats(); render(); } });
+
+  Array.prototype.forEach.call(document.querySelectorAll("[data-preset]"), function(btn){
+    btn.addEventListener("click", function(){
+      $("team-size").value = btn.dataset.preset;
+      TOOLS.forEach(function(t){ delete $("seats-" + t.id).dataset.touched; });
+      syncSeats(); render();
+    });
+  });
+
+  $("reset").addEventListener("click", function(){
+    $("team-size").value = 12;
+    TOOLS.forEach(function(t){
+      state.tools[t.id].on = DEFAULT_ON[t.id];
+      state.tools[t.id].price = t.price;
+      $("on-" + t.id).checked = DEFAULT_ON[t.id];
+      $("price-" + t.id).value = t.price;
+      delete $("seats-" + t.id).dataset.touched;
+      var row = $("on-" + t.id).closest(".tool");
+      row.classList.toggle("on", DEFAULT_ON[t.id]); row.classList.toggle("off", !DEFAULT_ON[t.id]);
+    });
+    syncSeats(); render(); $("toast").textContent = "";
+  });
+
+  $("copy").addEventListener("click", function(){
+    readState();
+    var lines = ["Agentic coding seat budget — " + state.team + " developers"];
+    var total = 0;
+    TOOLS.forEach(function(t){
+      var s = state.tools[t.id];
+      if (!s.on) return;
+      var cost = s.seats * s.price; total += cost;
+      lines.push("- " + t.name + ": " + s.seats + " seats × $" + s.price + " = $" + cost + "/mo");
+    });
+    lines.push("Total: $" + total + "/mo · $" + (total * 12) + "/yr · $" + Math.round(total / state.team) + "/dev/mo");
+    var text = lines.join("\n");
+    var done = function(){ $("toast").textContent = "Summary copied to clipboard."; };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text, done); });
+    } else { fallbackCopy(text, done); }
+  });
+
+  function fallbackCopy(text, done){
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); done(); } catch(e) { $("toast").textContent = "Copy unavailable — select the totals manually."; }
+    document.body.removeChild(ta);
+  }
+
+  buildRows(); syncSeats(); render();
+})();
+</script>
+</body>
+</html>
